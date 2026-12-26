@@ -15,6 +15,8 @@ TEMPLATES = {
     "write_exact6_template.hwx": "8c176a4379c7c7ad30558ba5452c3f1f573f7b3bb430ddff48ae14a08cc8b636",
     "zero_template.hwx": "2b75edc7f48c90260ede274c2934d835d4e3f9b918fd11e82a9aca9c5af44d63",
     "zero_h12_template.hwx": "f2bd0dbb4838a10763c8ba381cbedc551528b7c7dc40f285e0e1fd6e2fad16dc",
+    "read_h13_template.hwx": "729e2cea6e95b2676c1d5c30de811eebe6846a95b49421a5ca2e503ca7009802",
+    "zero_h13_template.hwx": "56c60b7f67d9ced9622711859df657ac2b7dea7f6294f6d65c9ae5fde348acab",
     "zero_h18_template.hwx": "c12e9328a4a7a0c16a402ad9a9706ba77c3a480853ebaab8f4db116c8747b83d",
 }
 
@@ -34,6 +36,7 @@ def main() -> None:
         ("iPhone12,3", "24B156"),
         ("iPhone12,8", "24B156"),
         ("iPhone12,8", "24A446"),
+        ("iPhone13,1", "24A437"),
         ("iPhone19,2", "24A446"),
         ("iPhone19,4", "24A94425"),
         ("iPhone19,4", "24C65"),

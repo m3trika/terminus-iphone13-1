@@ -50,6 +50,9 @@ typedef struct {
     uint32_t writeLowPlane;
     uint32_t writeHighPlane;
     uint32_t exactBindVectorOffset;
+    // Plane pair that overwrites the caller's saved procedure pointer for
+    // the exact-write carrier.  Zero falls back to the legacy H12/H18 value.
+    uint32_t exactCallerProcedureLowPlane;
     const char *exactWriteTemplate;
     size_t exactWriteTemplateSize;
     const char *exactWriteTemplateSHA256;
