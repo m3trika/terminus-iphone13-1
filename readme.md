@@ -107,9 +107,25 @@ Terminus has been tested on these device/build pairs:
 | iPhone 18 Pro (`iPhone19,2`) | 27.0.1 | `24A446` |
 | iPhone Duo (`iPhone19,4`) | 27.1 | `24A94425` |
 
-An additional candidate profile for iPhone 12 mini (`iPhone13,1`) on
-27.0 (`24A437`) is derived from the exact kernelcache and bundled templates;
-it has not yet been validated on hardware.
+### iPhone 12 mini (`iPhone13,1`)
+
+Terminus includes a candidate profile for iPhone 12 mini (`iPhone13,1`) on
+iOS 27.0 build `24A437`. The profile is derived from the exact 24A437
+fileset kernelcache and includes:
+
+- exact kernel text/data, scratch, host-statistics cache and bulk-session
+  addresses;
+- HWX CPU subtype 4 for the `AppleH11ANEInterface` H13 ANE configuration;
+- H13 sink planes (`237/238` reads, `251/252` read context, `93/94` max
+  write, `105/106` zero, `163/164` exact-write caller procedure);
+- bundled `read_h13_template.hwx` and `zero_h13_template.hwx` carriers;
+- the compiler-clone transport route using the `h13` ANE architecture.
+
+The derivation record is in
+[device_profiles/iphone13,1-24a437.json](device_profiles/iphone13,1-24a437.json).
+This profile has not yet been validated on physical hardware; running the
+Terminus app's `RUN TESTS` flow on the exact device/build is the remaining
+validation step.
 
 Bringing up a target means deriving its kernel addresses, scratch and copyout
 layout, ANE subtype and plane geometry, then adapting native HWX carriers and
