@@ -1,4 +1,6 @@
 #import "krw.h"
+#import "../demo/app/rc_compat.h"
+#import "../demo/app/remotecall.h"
 
 #import <UIKit/UIKit.h>
 #import <sys/sysctl.h>
@@ -20,6 +22,7 @@ static NSString *SystemValue(const char *name)
 @interface TerminusViewController : UIViewController
 @property(nonatomic) UITextView *output;
 @property(nonatomic) UIButton *runButton;
+@property(nonatomic) UIButton *demoButton;
 @property(nonatomic) NSMutableArray<NSString *> *pendingLogs;
 @property(nonatomic) BOOL logFlushPending;
 @property(nonatomic) BOOL running;
@@ -61,21 +64,45 @@ static NSString *SystemValue(const char *name)
     [self.runButton addTarget:self action:@selector(run)
              forControlEvents:UIControlEventTouchUpInside];
 
+    self.demoButton = [UIButton buttonWithType:UIButtonTypeSystem];
+    self.demoButton.translatesAutoresizingMaskIntoConstraints = NO;
+    self.demoButton.backgroundColor = UIColor.whiteColor;
+    self.demoButton.tintColor = UIColor.blackColor;
+    self.demoButton.titleLabel.font = [UIFont monospacedSystemFontOfSize:14
+                                                                weight:UIFontWeightSemibold];
+    [self.demoButton setTitle:@"Launch demo" forState:UIControlStateNormal];
+    [self.demoButton addTarget:self action:@selector(launchDemo)
+              forControlEvents:UIControlEventTouchUpInside];
+    self.demoButton.hidden = YES;
+
+    UIStackView *buttons = [[UIStackView alloc]
+        initWithArrangedSubviews:@[self.runButton, self.demoButton]];
+    buttons.translatesAutoresizingMaskIntoConstraints = NO;
+    buttons.axis = UILayoutConstraintAxisVertical;
+    buttons.spacing = 8;
+    buttons.distribution = UIStackViewDistributionFill;
     [self.view addSubview:self.output];
-    [self.view addSubview:self.runButton];
+    [self.view addSubview:buttons];
     UILayoutGuide *safe = self.view.safeAreaLayoutGuide;
+    NSLayoutConstraint *runHeight = [self.runButton.heightAnchor
+        constraintEqualToConstant:44];
+    runHeight.priority = 999;
+    NSLayoutConstraint *demoHeight = [self.demoButton.heightAnchor
+        constraintEqualToConstant:44];
+    demoHeight.priority = 999;
     [NSLayoutConstraint activateConstraints:@[
         [self.output.topAnchor constraintEqualToAnchor:safe.topAnchor],
         [self.output.leadingAnchor constraintEqualToAnchor:safe.leadingAnchor
                                                   constant:12],
         [self.output.trailingAnchor constraintEqualToAnchor:safe.trailingAnchor
                                                    constant:-12],
-        [self.output.bottomAnchor constraintEqualToAnchor:self.runButton.topAnchor],
-        [self.runButton.leadingAnchor constraintEqualToAnchor:self.output.leadingAnchor],
-        [self.runButton.trailingAnchor constraintEqualToAnchor:self.output.trailingAnchor],
-        [self.runButton.bottomAnchor constraintEqualToAnchor:safe.bottomAnchor
-                                                    constant:-10],
-        [self.runButton.heightAnchor constraintEqualToConstant:44],
+        [self.output.bottomAnchor constraintEqualToAnchor:buttons.topAnchor],
+        [buttons.leadingAnchor constraintEqualToAnchor:self.output.leadingAnchor],
+        [buttons.trailingAnchor constraintEqualToAnchor:self.output.trailingAnchor],
+        [buttons.bottomAnchor constraintEqualToAnchor:safe.bottomAnchor
+                                             constant:-10],
+        runHeight,
+        demoHeight,
     ]];
 }
 
@@ -146,6 +173,70 @@ static NSString *SystemValue(const char *name)
         self.runButton.enabled = status != KRWStatusOK;
         [self.runButton setTitle:status == KRWStatusOK ? @"PASS" : @"TRY AGAIN"
                          forState:UIControlStateNormal];
+        if (status == KRWStatusOK && rc_demo_supported()) {
+            self.demoButton.hidden = NO;
+            self.demoButton.enabled = YES;
+            [self.demoButton setTitle:@"Launch demo"
+                              forState:UIControlStateNormal];
+        } else {
+            self.demoButton.hidden = YES;
+        }
+    });
+}
+
+- (void)launchDemo
+{
+    if (self.running || !self.demoButton.enabled) return;
+    if (!rc_demo_supported()) {
+        [self append:@"SpringBoard demo is not supported on this build."];
+        return;
+    }
+    self.demoButton.enabled = NO;
+    [self.demoButton setTitle:@"Launching demo..."
+                      forState:UIControlStateNormal];
+    [self appendStage:@"SpringBoard demo"];
+    __weak TerminusViewController *weakSelf = self;
+    rc_set_log_sink(^(NSString *line) {
+        [weakSelf appendLog:line];
+    });
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+        KRWInfo info = krw_info();
+        rc_compat_init(info.kernelSlide);
+        if (krw_kread_bulk_session_begin() != KRWStatusOK) {
+            NSString *message = krw_last_error() ?: @"bulk session begin failed";
+            dispatch_async(dispatch_get_main_queue(), ^{
+                [self append:[NSString stringWithFormat:@"Demo failed: %@",
+                    message]];
+                self.demoButton.enabled = YES;
+                [self.demoButton setTitle:@"Launch demo"
+                                  forState:UIControlStateNormal];
+            });
+            return;
+        }
+        int status = rc_run(^(NSInteger stage) {
+            [self append:[NSString stringWithFormat:
+                @"SpringBoard demo stage %ld", (long)stage]];
+        });
+        int endStatus = krw_kread_bulk_session_end();
+        dispatch_async(dispatch_get_main_queue(), ^{
+            if (status != 0) {
+                [self append:[NSString stringWithFormat:
+                    @"Demo failed: RemoteCall status %d", status]];
+                self.demoButton.enabled = YES;
+                [self.demoButton setTitle:@"Launch demo"
+                                  forState:UIControlStateNormal];
+            } else if (endStatus != KRWStatusOK) {
+                [self append:[NSString stringWithFormat:
+                    @"Demo launched, but bulk cleanup failed: %@",
+                    krw_last_error() ?: @"unknown"]];
+                [self.demoButton setTitle:@"Demo running"
+                                  forState:UIControlStateNormal];
+            } else {
+                [self append:@"SpringBoard demo overlay installed."];
+                [self.demoButton setTitle:@"Demo running"
+                                  forState:UIControlStateNormal];
+            }
+        });
     });
 }
 
@@ -154,6 +245,7 @@ static NSString *SystemValue(const char *name)
     if (self.running) return;
     self.running = YES;
     self.runButton.enabled = NO;
+    self.demoButton.hidden = YES;
     self.output.text = self.headerText;
     [self.runButton setTitle:@"INITIALIZING" forState:UIControlStateNormal];
     [self appendStage:@"1/2  Initialize"];

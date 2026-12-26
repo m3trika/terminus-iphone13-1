@@ -10,9 +10,12 @@
 #import <mach/task_info.h>
 #import <mach-o/dyld.h>
 #import <objc/runtime.h>
+#import <UIKit/UIKit.h>
+#import <math.h>
 #import <pthread.h>
 #import <stdarg.h>
 #import <stdatomic.h>
+#import <stdio.h>
 #import <signal.h>
 #import <sys/proc.h>
 #import <sys/sysctl.h>
@@ -8660,7 +8663,7 @@ cleanup:
 
 enum {
     RCDuoOverlaySpillBytes = 80,
-    RCDuoOverlayTableMax = 0x140,
+    RCDuoOverlayTableMax = 0x300,
     RCDuoOverlayPhasePauseSeconds = 12,
 };
 
@@ -8904,6 +8907,48 @@ static BOOL RCDuoEnableNoPtrauthThreadState(
     return YES;
 }
 
+static BOOL RCDuoOverlayAppendText(char *table, size_t *length,
+                                   size_t capacity, const char *text,
+                                   size_t *offset)
+{
+    if (!table || !length || !text) return NO;
+    size_t amount = strlen(text) + 1;
+    if (*length > capacity || amount > capacity - *length) return NO;
+    if (offset) *offset = *length;
+    memcpy(table + *length, text, amount);
+    *length += amount;
+    return YES;
+}
+
+static BOOL RCDuoOverlayPhotoMetrics(NSString *path, CGFloat *width,
+                                     CGFloat *height)
+{
+    NSData *data = [NSData dataWithContentsOfFile:path
+                                          options:NSDataReadingMappedIfSafe
+                                            error:nil];
+    if (data.length < 24) return NO;
+    const uint8_t *bytes = data.bytes;
+    if (memcmp(bytes, "\x89PNG\r\n\x1a\n", 8) != 0) return NO;
+    uint32_t w = ((uint32_t)bytes[16] << 24) | ((uint32_t)bytes[17] << 16) |
+                 ((uint32_t)bytes[18] << 8) | (uint32_t)bytes[19];
+    uint32_t h = ((uint32_t)bytes[20] << 24) | ((uint32_t)bytes[21] << 16) |
+                 ((uint32_t)bytes[22] << 8) | (uint32_t)bytes[23];
+    if (!w || !h) return NO;
+    if (width) *width = (CGFloat)w;
+    if (height) *height = (CGFloat)h;
+    return YES;
+}
+
+static CGRect RCDuoOverlayScreenBounds(void)
+{
+    if ([NSThread isMainThread]) return UIScreen.mainScreen.bounds;
+    __block CGRect bounds = CGRectZero;
+    dispatch_sync(dispatch_get_main_queue(), ^{
+        bounds = UIScreen.mainScreen.bounds;
+    });
+    return bounds;
+}
+
 static BOOL RCDuoRunOverlay(
     RCDuoPACSigner *signer, uint64_t targetThread,
     uint64_t targetOriginalOptions, mach_port_t exceptionPort,
@@ -8958,11 +9003,39 @@ static BOOL RCDuoRunOverlay(
             signer, linearName, NO, &linearName, error,
             @"kCAMediaTimingFunctionLinear")) return NO;
     NSString *imagePath = [NSBundle.mainBundle
-        pathForResource:@"revealer_squircle" ofType:@"png"];
+        pathForResource:@"photo_2026-12-24_15-06-38 copy" ofType:@"png"];
     if (!imagePath.length) {
         if (error) *error = RCError(166, @"overlay image is missing");
         return NO;
     }
+
+    CGFloat pixelWidth = 1080.0, pixelHeight = 1059.0;
+    if (!RCDuoOverlayPhotoMetrics(imagePath, &pixelWidth, &pixelHeight))
+        return NO;
+    const CGFloat spriteWidth = 100.0;
+    CGFloat imageScale = pixelWidth / spriteWidth;
+    if (imageScale < 1.0) imageScale = 1.0;
+    const CGFloat spriteHeight = pixelHeight / imageScale;
+    CGRect screenBounds = RCDuoOverlayScreenBounds();
+    CGFloat screenWidth = CGRectGetWidth(screenBounds);
+    CGFloat screenHeight = CGRectGetHeight(screenBounds);
+    if (screenWidth < spriteWidth) screenWidth = spriteWidth;
+    if (screenHeight < spriteHeight) screenHeight = spriteHeight;
+    int minX = (int)ceil(spriteWidth / 2.0);
+    int maxX = (int)floor(screenWidth - spriteWidth / 2.0);
+    int minY = (int)ceil(spriteHeight / 2.0);
+    int maxY = (int)floor(screenHeight - spriteHeight / 2.0);
+    if (maxX <= minX) maxX = minX + 1;
+    if (maxY <= minY) maxY = minY + 1;
+    const double dvdSpeed = 140.0;
+    double durationX = (double)(maxX - minX) / dvdSpeed;
+    double durationY = (double)(maxY - minY) / dvdSpeed;
+    if (durationX < 0.1) durationX = 0.1;
+    if (durationY < 0.1) durationY = 0.1;
+    char scaleText[32], durationXText[32], durationYText[32];
+    snprintf(scaleText, sizeof(scaleText), "%.6f", imageScale);
+    snprintf(durationXText, sizeof(durationXText), "%.6f", durationX);
+    snprintf(durationYText, sizeof(durationYText), "%.6f", durationY);
 
     char table[RCDuoOverlayTableMax] = {0};
     size_t length = 0;
@@ -8979,11 +9052,23 @@ static BOOL RCDuoRunOverlay(
     RC_DUO_APPEND_TEXT(offsetKeyY, "position.y");
     RC_DUO_APPEND_TEXT(offsetKeyBX, "x");
     RC_DUO_APPEND_TEXT(offsetKeyBY, "y");
-    RC_DUO_APPEND_TEXT(offsetDurationX, "2.4");
-    RC_DUO_APPEND_TEXT(offsetDurationY, "3.2");
-    RC_DUO_APPEND_TEXT(offsetStar, "star.fill");
 #undef RC_DUO_APPEND_TEXT
+    size_t offsetDurationX = 0, offsetDurationY = 0, offsetScale = 0;
+    size_t offsetStar = length;
+    if (!RCDuoOverlayAppendText(table, &length, sizeof(table),
+                                durationXText, &offsetDurationX) ||
+        !RCDuoOverlayAppendText(table, &length, sizeof(table),
+                                durationYText, &offsetDurationY) ||
+        !RCDuoOverlayAppendText(table, &length, sizeof(table),
+                                scaleText, &offsetScale) ||
+        !RCDuoOverlayAppendText(table, &length, sizeof(table),
+                                "star.fill", NULL)) return NO;
+    // Keep the fallback symbol offset available for the SF Symbol path.
+    offsetStar = length - sizeof("star.fill");
     if (length > sizeof(table)) return NO;
+    RCLog(logger,
+        @"RC DUO OVERLAY dvd=(%d..%d,%d..%d) scale=%.3f durations=%.3f/%.3f",
+        minX, maxX, minY, maxY, imageScale, durationX, durationY);
 
     uint64_t result = 0;
     uint64_t arguments[8] = {0};
@@ -9095,11 +9180,11 @@ static BOOL RCDuoRunOverlay(
             exceptionPort, pending, pendingActive, objcMsgSend, image,
             "CGImage", 0, 0, 0, 0, 0, &cgImage, logger, error)) return NO;
     if (cgImage) {
-        arguments[0] = 2;
+        arguments[0] = buffer + offsetScale;
         arguments[1] = 0;
         if (!RCDuoRemoteDispatch(signer, targetThread, targetOriginalOptions,
-                exceptionPort, pending, pendingActive, difftimeFn, arguments,
-                2, NULL, 0, NULL, logger, error, @"image-scale")) return NO;
+                exceptionPort, pending, pendingActive, atofFn, arguments,
+                1, NULL, 0, NULL, logger, error, @"image-scale")) return NO;
         uint64_t scaled = 0;
         if (!RCDuoRemoteMessage(signer, targetThread, targetOriginalOptions,
                 exceptionPort, pending, pendingActive, objcMsgSend,
@@ -9124,7 +9209,7 @@ static BOOL RCDuoRunOverlay(
             "layer", 0, 0, 0, 0, 0, &layer, logger, error)) return NO;
 
     uint64_t keyX = 0, keyY = 0, animationX = 0;
-    uint64_t number50 = 0, number325 = 0;
+    uint64_t numberMinX = 0, numberMaxX = 0;
     if (!RCDuoRemoteMessage(signer, targetThread, targetOriginalOptions,
             exceptionPort, pending, pendingActive, objcMsgSend, stringClass,
             "stringWithUTF8String:", 1, buffer + offsetKeyX, 0, 0, 0,
@@ -9139,17 +9224,17 @@ static BOOL RCDuoRunOverlay(
             &animationX, logger, error) ||
         !RCDuoRemoteMessage(signer, targetThread, targetOriginalOptions,
             exceptionPort, pending, pendingActive, objcMsgSend, numberClass,
-            "numberWithInt:", 1, 50, 0, 0, 0, &number50, logger, error))
-        return NO;
-    if (animationX && number50 && !RCDuoRemoteMessage(
+            "numberWithInt:", 1, (uint64_t)(uint32_t)minX, 0, 0, 0,
+            &numberMinX, logger, error)) return NO;
+    if (animationX && numberMinX && !RCDuoRemoteMessage(
             signer, targetThread, targetOriginalOptions, exceptionPort,
             pending, pendingActive, objcMsgSend, animationX,
-            "setFromValue:", 1, number50, 0, 0, 0, NULL, logger, error))
+            "setFromValue:", 1, numberMinX, 0, 0, 0, NULL, logger, error))
         return NO;
     if (!RCDuoRemoteMessage(signer, targetThread, targetOriginalOptions,
             exceptionPort, pending, pendingActive, objcMsgSend, numberClass,
-            "numberWithInt:", 1, 325, 0, 0, 0, &number325, logger, error))
-        return NO;
+            "numberWithInt:", 1, (uint64_t)(uint32_t)maxX, 0, 0, 0,
+            &numberMaxX, logger, error)) return NO;
 
     if (!RCDuoRemotePhasePause(signer, targetThread, targetOriginalOptions,
             exceptionPort, pending, pendingActive,
@@ -9157,10 +9242,10 @@ static BOOL RCDuoRunOverlay(
             runLoopMode, logger, error, @"phase-2")) return NO;
     if (progress) progress(3);
 
-    if (animationX && number325 && !RCDuoRemoteMessage(
+    if (animationX && numberMaxX && !RCDuoRemoteMessage(
             signer, targetThread, targetOriginalOptions, exceptionPort,
             pending, pendingActive, objcMsgSend, animationX, "setToValue:",
-            1, number325, 0, 0, 0, NULL, logger, error)) return NO;
+            1, numberMaxX, 0, 0, 0, NULL, logger, error)) return NO;
     arguments[0] = buffer + offsetDurationX;
     if (!RCDuoRemoteDispatch(signer, targetThread, targetOriginalOptions,
             exceptionPort, pending, pendingActive, atofFn, arguments, 1,
@@ -9202,7 +9287,8 @@ static BOOL RCDuoRunOverlay(
             exceptionPort, pending, pendingActive, 1, difftimeFn, runLoopFn,
             runLoopMode, logger, error, @"phase-3-checkin")) return NO;
 
-    uint64_t keyBX = 0, keyBY = 0, animationY = 0, number617 = 0;
+    uint64_t keyBX = 0, keyBY = 0, animationY = 0;
+    uint64_t numberMinY = 0, numberMaxY = 0;
     if (!RCDuoRemoteMessage(signer, targetThread, targetOriginalOptions,
             exceptionPort, pending, pendingActive, objcMsgSend, stringClass,
             "stringWithUTF8String:", 1, buffer + offsetKeyBX, 0, 0, 0,
@@ -9210,20 +9296,24 @@ static BOOL RCDuoRunOverlay(
         !RCDuoRemoteMessage(signer, targetThread, targetOriginalOptions,
             exceptionPort, pending, pendingActive, objcMsgSend,
             animationClass, "animationWithKeyPath:", 1, keyY, 0, 0, 0,
-            &animationY, logger, error)) return NO;
-    if (animationY && number50 && !RCDuoRemoteMessage(
+            &animationY, logger, error) ||
+        !RCDuoRemoteMessage(signer, targetThread, targetOriginalOptions,
+            exceptionPort, pending, pendingActive, objcMsgSend, numberClass,
+            "numberWithInt:", 1, (uint64_t)(uint32_t)minY, 0, 0, 0,
+            &numberMinY, logger, error) ||
+        !RCDuoRemoteMessage(signer, targetThread, targetOriginalOptions,
+            exceptionPort, pending, pendingActive, objcMsgSend, numberClass,
+            "numberWithInt:", 1, (uint64_t)(uint32_t)maxY, 0, 0, 0,
+            &numberMaxY, logger, error)) return NO;
+    if (animationY && numberMinY && !RCDuoRemoteMessage(
             signer, targetThread, targetOriginalOptions, exceptionPort,
             pending, pendingActive, objcMsgSend, animationY,
-            "setFromValue:", 1, number50, 0, 0, 0, NULL, logger, error))
+            "setFromValue:", 1, numberMinY, 0, 0, 0, NULL, logger, error))
         return NO;
-    if (!RCDuoRemoteMessage(signer, targetThread, targetOriginalOptions,
-            exceptionPort, pending, pendingActive, objcMsgSend, numberClass,
-            "numberWithInt:", 1, 617, 0, 0, 0, &number617, logger, error))
-        return NO;
-    if (animationY && number617 && !RCDuoRemoteMessage(
+    if (animationY && numberMaxY && !RCDuoRemoteMessage(
             signer, targetThread, targetOriginalOptions, exceptionPort,
             pending, pendingActive, objcMsgSend, animationY, "setToValue:",
-            1, number617, 0, 0, 0, NULL, logger, error)) return NO;
+            1, numberMaxY, 0, 0, 0, NULL, logger, error)) return NO;
     arguments[0] = buffer + offsetDurationY;
     if (!RCDuoRemoteDispatch(signer, targetThread, targetOriginalOptions,
             exceptionPort, pending, pendingActive, atofFn, arguments, 1,

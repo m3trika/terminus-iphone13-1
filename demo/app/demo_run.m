@@ -112,7 +112,8 @@ void RemoteCallRun(void (^phase)(DemoPhase))
             return;
         }
 
-        if (target == RCDemoTargetLegacy24B156) {
+        if (target == RCDemoTargetLegacy24B156 ||
+            target == RCDemoTargetLegacy24A437) {
             NSString *error = nil;
             if (!RCBulkSessionAdmit(&error)) {
                 DemoLog(error);

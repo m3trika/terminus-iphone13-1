@@ -22,6 +22,10 @@ def main() -> None:
     assert "kaslr_slide.c in Sources" in project
     assert "grabkernel.m in Sources" in project
     assert (KRW / "krw.m").is_file()
+    assert (APP / "photo_2026-12-24_15-06-38 copy.png").is_file()
+    assert "photo_2026-12-24_15-06-38 copy.png in Resources" in project
+    assert (APP / "overlay_photo.png").is_file()
+    assert "overlay_photo.png in Resources" in project
 
     runner = read(APP / "demo_run.m")
     targets = read(APP / "demo_target.m")
@@ -29,6 +33,9 @@ def main() -> None:
     for value in (
         "iPhone12,8",
         "24B156",
+        "iPhone13,1",
+        "24A437",
+        "RCDemoTargetLegacy24A437",
         "iPhone19,2",
         "24A446",
         "iPhone19,4",
@@ -39,7 +46,12 @@ def main() -> None:
     assert "krw_duo_remote_call" in runner
     assert "bulk_session.open" in lease
 
+    legacy = read(APP / "remotecall.m")
+    assert "overlay_photo" in legacy
+    assert "revealer_squircle" not in legacy
     duo = read(APP / "remotecall" / "duo_milestone.m")
+    assert "photo_2026-12-24_15-06-38 copy" in duo
+    assert "revealer_squircle" not in duo
     offsets = read(APP / "remotecall" / "offsets_24a94425.h")
     for invariant in (
         "RCPrepareCrossProcessExceptionReply",

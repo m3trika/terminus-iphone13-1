@@ -32,6 +32,8 @@
 		A10000000000000000000024 /* content_view.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000039 /* content_view.swift */; };
 		A10000000000000000000025 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000003A /* Assets.xcassets */; };
 		A10000000000000000000026 /* revealer_squircle.png in Resources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000003B /* revealer_squircle.png */; };
+		A91000000000000000000001 /* photo_2026-12-24_15-06-38 copy.png in Resources */ = {isa = PBXBuildFile; fileRef = A91000000000000000000002 /* photo_2026-12-24_15-06-38 copy.png */; };
+		A92000000000000000000003 /* overlay_photo.png in Resources */ = {isa = PBXBuildFile; fileRef = A92000000000000000000004 /* overlay_photo.png */; };
 		A10000000000000000000027 /* duo_milestone.m in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000003D /* duo_milestone.m */; };
 		A10000000000000000000028 /* duo_worker_io.m in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000003F /* duo_worker_io.m */; };
 		A10000000000000000000029 /* demo_target.m in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000042 /* demo_target.m */; };
@@ -83,6 +85,8 @@
 		A20000000000000000000039 /* content_view.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = content_view.swift; sourceTree = "<group>"; };
 		A2000000000000000000003A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A2000000000000000000003B /* revealer_squircle.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = revealer_squircle.png; sourceTree = "<group>"; };
+		A91000000000000000000002 /* photo_2026-12-24_15-06-38 copy.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "photo_2026-12-24_15-06-38 copy.png"; sourceTree = "<group>"; };
+		A92000000000000000000004 /* overlay_photo.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = overlay_photo.png; sourceTree = "<group>"; };
 		A2000000000000000000003C /* duo_milestone.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = duo_milestone.h; sourceTree = "<group>"; };
 		A2000000000000000000003D /* duo_milestone.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = duo_milestone.m; sourceTree = "<group>"; };
 		A2000000000000000000003E /* duo_worker_io.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = duo_worker_io.h; sourceTree = "<group>"; };
@@ -153,6 +157,8 @@
 				A20000000000000000000036 /* remotecall.m */,
 				A2000000000000000000003A /* Assets.xcassets */,
 				A2000000000000000000003B /* revealer_squircle.png */,
+				A91000000000000000000002 /* photo_2026-12-24_15-06-38 copy.png */,
+				A92000000000000000000004 /* overlay_photo.png */,
 			);
 			path = app;
 			sourceTree = "<group>";
@@ -320,6 +326,8 @@
 				A1000000000000000000000D /* zero_h18_template.hwx in Resources */,
 				A10000000000000000000025 /* Assets.xcassets in Resources */,
 				A10000000000000000000026 /* revealer_squircle.png in Resources */,
+				A91000000000000000000001 /* photo_2026-12-24_15-06-38 copy.png in Resources */,
+				A92000000000000000000003 /* overlay_photo.png in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

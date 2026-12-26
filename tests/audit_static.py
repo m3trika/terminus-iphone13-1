@@ -51,6 +51,9 @@ def main() -> None:
     assert "@interface KRWContext" not in public
     assert "@interface KRWContext" in private
     assert 'setTitle:@"RUN TESTS"' in app
+    assert "Launch demo" in app
+    assert "rc_run(" in app
+    assert "rc_demo_supported()" in app
     assert "status = krw_run_probe();" in app
     assert "static int RunProofLocked(void)" in api
     proof_api = api[
@@ -71,6 +74,17 @@ def main() -> None:
     assert "kaslr_slide.c in Sources" in project
     assert "leak.c in Sources" in project
     assert "grabkernel.m in Sources" in project
+    assert "photo_2026-12-24_15-06-38 copy.png in Resources" in project
+    assert (RESOURCES / "photo_2026-12-24_15-06-38 copy.png").is_file()
+    assert "overlay_photo.png in Resources" in project
+    assert (RESOURCES / "overlay_photo.png").is_file()
+    assert "remotecall.m in Sources" in project
+    assert "rc_compat.m in Sources" in project
+    rc_compat = read(KRW.parent.parent / "demo" / "app" / "rc_compat.m")
+    assert "0xfffffff00ad34580" in rc_compat
+    assert "0x5f4" in rc_compat
+    assert "0x4e0" in rc_compat
+    assert "0xfffffff00a1ae358" in rc_compat
 
     engine = read(KRW / "krw.m")
     readme = read(ROOT / "readme.md")

@@ -8,6 +8,8 @@
 
 /* Begin PBXBuildFile section */
 		A10000000000000000000001 /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000001 /* main.m */; };
+		A91000000000000000000021 /* remotecall.m in Sources */ = {isa = PBXBuildFile; fileRef = A91000000000000000000023 /* remotecall.m */; };
+		A91000000000000000000022 /* rc_compat.m in Sources */ = {isa = PBXBuildFile; fileRef = A91000000000000000000024 /* rc_compat.m */; };
 		A10000000000000000000002 /* krw.m in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000002 /* krw.m */; };
 		A10000000000000000000003 /* transport.m in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000003 /* transport.m */; };
 		A10000000000000000000005 /* read_template.hwx in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000009 /* read_template.hwx */; };
@@ -18,6 +20,8 @@
 		A1000000000000000000000A /* write_exact6_template.hwx in Resources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000F /* write_exact6_template.hwx */; };
 		A1000000000000000000000B /* target_profile.m in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000011 /* target_profile.m */; };
 		A1000000000000000000000D /* zero_h18_template.hwx in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000015 /* zero_h18_template.hwx */; };
+		A91000000000000000000011 /* photo_2026-12-24_15-06-38 copy.png in Resources */ = {isa = PBXBuildFile; fileRef = A91000000000000000000012 /* photo_2026-12-24_15-06-38 copy.png */; };
+		A92000000000000000000001 /* overlay_photo.png in Resources */ = {isa = PBXBuildFile; fileRef = A92000000000000000000002 /* overlay_photo.png */; };
 		A1000000000000000000000E /* krw_api.m in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000016 /* krw_api.m */; };
 		A1000000000000000000000F /* libkrw_conformance.m in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000019 /* libkrw_conformance.m */; };
 		A1000000000000000000001D /* zero_h12_template.hwx in Resources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000002E /* zero_h12_template.hwx */; };
@@ -36,6 +40,10 @@
 
 /* Begin PBXFileReference section */
 		A20000000000000000000001 /* main.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = main.m; sourceTree = "<group>"; };
+		A91000000000000000000023 /* remotecall.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = demo/app/remotecall.m; sourceTree = SOURCE_ROOT; };
+		A91000000000000000000024 /* rc_compat.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = demo/app/rc_compat.m; sourceTree = SOURCE_ROOT; };
+		A91000000000000000000025 /* rc_compat.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = demo/app/rc_compat.h; sourceTree = SOURCE_ROOT; };
+		A91000000000000000000026 /* remotecall.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = demo/app/remotecall.h; sourceTree = SOURCE_ROOT; };
 		A20000000000000000000002 /* krw.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = krw.m; sourceTree = "<group>"; };
 		A20000000000000000000003 /* transport.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = transport.m; sourceTree = "<group>"; };
 		A20000000000000000000005 /* krw.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = krw.h; sourceTree = "<group>"; };
@@ -51,6 +59,8 @@
 		A20000000000000000000010 /* target_profile.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = target_profile.h; sourceTree = "<group>"; };
 		A20000000000000000000011 /* target_profile.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = target_profile.m; sourceTree = "<group>"; };
 		A20000000000000000000015 /* zero_h18_template.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = zero_h18_template.hwx; sourceTree = "<group>"; };
+		A91000000000000000000012 /* photo_2026-12-24_15-06-38 copy.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "photo_2026-12-24_15-06-38 copy.png"; sourceTree = "<group>"; };
+		A92000000000000000000002 /* overlay_photo.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = overlay_photo.png; sourceTree = "<group>"; };
 		A20000000000000000000016 /* krw_api.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = krw_api.m; sourceTree = "<group>"; };
 		A20000000000000000000017 /* krw_internal.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = krw_internal.h; sourceTree = "<group>"; };
 		A20000000000000000000018 /* libkrw_conformance.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = libkrw_conformance.h; sourceTree = "<group>"; };
@@ -108,6 +118,10 @@
 			isa = PBXGroup;
 			children = (
 				A20000000000000000000001 /* main.m */,
+				A91000000000000000000023 /* remotecall.m */,
+				A91000000000000000000024 /* rc_compat.m */,
+				A91000000000000000000025 /* rc_compat.h */,
+				A91000000000000000000026 /* remotecall.h */,
 				A20000000000000000000008 /* info.plist */,
 				A20000000000000000000033 /* assets.xcassets */,
 			);
@@ -173,6 +187,8 @@
 				A20000000000000000000042 /* read_h13_template.hwx */,
 				A20000000000000000000043 /* zero_h13_template.hwx */,
 				A20000000000000000000015 /* zero_h18_template.hwx */,
+				A91000000000000000000012 /* photo_2026-12-24_15-06-38 copy.png */,
+				A92000000000000000000002 /* overlay_photo.png */,
 			);
 			path = resources;
 			sourceTree = "<group>";
@@ -260,6 +276,8 @@
 				A10000000000000000000042 /* read_h13_template.hwx in Resources */,
 				A10000000000000000000043 /* zero_h13_template.hwx in Resources */,
 				A1000000000000000000000D /* zero_h18_template.hwx in Resources */,
+				A91000000000000000000011 /* photo_2026-12-24_15-06-38 copy.png in Resources */,
+				A92000000000000000000001 /* overlay_photo.png in Resources */,
 				A10000000000000000000021 /* assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -272,6 +290,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				A10000000000000000000001 /* main.m in Sources */,
+				A91000000000000000000021 /* remotecall.m in Sources */,
+				A91000000000000000000022 /* rc_compat.m in Sources */,
 				A10000000000000000000002 /* krw.m in Sources */,
 				A10000000000000000000020 /* hwx_layout.m in Sources */,
 				A1000000000000000000000E /* krw_api.m in Sources */,
