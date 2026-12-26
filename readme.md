@@ -102,6 +102,7 @@ Terminus has been tested on these device/build pairs:
 | iPad mini (A17 Pro, `iPad16,1`) | 27.2.1 | `24B156` |
 | iPhone 11 (`iPhone12,1`) | 27.2.1 | `24B156` |
 | iPhone 11 Pro (`iPhone12,3`) | 27.2.1 | `24B156` |
+| iPhone 12 mini (`iPhone13,1`) | 27.0 | `24A437` |
 | iPhone SE (2nd generation, `iPhone12,8`) | 27.0.1 | `24A446` |
 | iPhone SE (2nd generation, `iPhone12,8`) | 27.2.1 | `24B156` |
 | iPhone 18 Pro (`iPhone19,2`) | 27.0.1 | `24A446` |
@@ -109,23 +110,24 @@ Terminus has been tested on these device/build pairs:
 
 ### iPhone 12 mini (`iPhone13,1`)
 
-Terminus includes a candidate profile for iPhone 12 mini (`iPhone13,1`) on
-iOS 27.0 build `24A437`. The profile is derived from the exact 24A437
-fileset kernelcache and includes:
+Terminus includes support for iPhone 12 mini (`iPhone13,1`) on iOS 27.0
+build `24A437`. The profile is derived from the exact 24A437 fileset
+kernelcache and includes:
 
 - exact kernel text/data, scratch, host-statistics cache and bulk-session
   addresses;
 - HWX CPU subtype 4 for the `AppleH11ANEInterface` H13 ANE configuration;
 - H13 sink planes (`237/238` reads, `251/252` read context, `93/94` max
   write, `105/106` zero, `163/164` exact-write caller procedure);
-- bundled `read_h13_template.hwx` and `zero_h13_template.hwx` carriers;
+- bundled `read_h13_template.hwx` and a two-map zero-redirect
+  `zero_h13_template.hwx` carrier;
 - the compiler-clone transport route using the `h13` ANE architecture.
 
 The derivation record is in
 [device_profiles/iphone13,1-24a437.json](device_profiles/iphone13,1-24a437.json).
-This profile has not yet been validated on physical hardware; running the
-Terminus app's `RUN TESTS` flow on the exact device/build is the remaining
-validation step.
+The profile passed `RUN TESTS` on the exact device/build: kernel I/O
+conformance passed with kernel base `0xfffffff04d470000`, slide
+`0x46464000`, and capabilities `0xbff`.
 
 Bringing up a target means deriving its kernel addresses, scratch and copyout
 layout, ANE subtype and plane geometry, then adapting native HWX carriers and
@@ -142,6 +144,9 @@ before ANE initialization.
 The `iPhone19,2` / `24A446` profile is runtime-validated on iPhone 18 Pro. Its
 `arm64e.x1` kernel layout, H18 carrier planes, scratch window, standard kernel
 I/O proof and acknowledged bulk session were all verified on the exact build.
+The `iPhone13,1` / `24A437` profile is runtime-validated on iPhone 12 mini;
+its H13 carriers, compiler-clone transport and kernel I/O conformance passed
+on the exact build.
 
 ## Credits
 

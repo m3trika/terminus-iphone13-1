@@ -72,10 +72,17 @@
     "The 27.0 programLoadFromMachoFile loads its read aux/envelope pair from context offsets +0x2710/+0x2718.",
     "read_h13_template.hwx is a retargeted copy of the native H12 read carrier with HWX subtype 4 and sink planes 237/238.",
     "zero_h13_template.hwx is a retargeted copy of the two-map zero-redirect carrier with HWX subtype 4; its second map pair suppresses the post-store helper writeback.",
-    "This profile has not yet been validated on physical hardware. The ANE compiler-clone route and MPS dialect version for 24A437 also need on-device confirmation."
+    "Runtime-validated on physical iPhone 12 mini (iPhone13,1) on iOS 27.0 (24A437); kernel I/O conformance passed."
   ],
-  "runtime_validated": false,
+  "runtime_validated": true,
+  "runtime_validation": {
+    "capabilities": "0xbff",
+    "date": "2026-12-26",
+    "kernel_base": "0xfffffff04d470000",
+    "kernel_slide": "0x46464000",
+    "proof": "kernel I/O conformance passed"
+  },
   "schema": 1,
-  "status": "candidate",
+  "status": "runtime-validated",
   "templates_validated": true
 }
