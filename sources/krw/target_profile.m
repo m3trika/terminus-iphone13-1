@@ -422,11 +422,13 @@ static const KRWTargetProfile kProfiles[] = {
         .exactWriteTemplateSize = 81920,
         .exactWriteTemplateSHA256 =
             "8c176a4379c7c7ad30558ba5452c3f1f573f7b3bb430ddff48ae14a08cc8b636",
+        // The 27.0-era two-map zero-redirect carrier suppresses the post-store
+        // helper writeback while the second map pair performs the zero store.
         .zeroTemplate = "zero_h13_template",
-        .zeroTemplateSize = 65536,
+        .zeroTemplateSize = 81920,
         .zeroTemplateSHA256 =
-            "56c60b7f67d9ced9622711859df657ac2b7dea7f6294f6d65c9ae5fde348acab",
-        .zeroMapCount = 1,
+            "77117e923fa7a12cc00063571814440265be661bd49ae720ea2bc3db335eb16c",
+        .zeroMapCount = 2,
     },
     {
         // A20 Pro (iPhone19,2) on 27.0.1.  Every kernel address below comes

@@ -70,7 +70,8 @@
     "hwx_cpu_subtype 4 comes from AppleH11ANEInterface initializeANESoCConfig's h13 branch; the device ANE firmware is h13_ane_fw_styx_d5x.im4p.",
     "The 24A437 ANE driver layout differs from 24B156 in the bind caller: the read result register is saved x26 (planes 237/238), the max-write pointer is saved x24 (93/94), and the exact caller procedure slot moved to main-sp+0xd8 (163/164).",
     "The 27.0 programLoadFromMachoFile loads its read aux/envelope pair from context offsets +0x2710/+0x2718.",
-    "read_h13_template.hwx and zero_h13_template.hwx are retargeted copies of the native H12 carriers with HWX subtype 4; the read carrier also moves the sink plane pair from 235/236 to 237/238.",
+    "read_h13_template.hwx is a retargeted copy of the native H12 read carrier with HWX subtype 4 and sink planes 237/238.",
+    "zero_h13_template.hwx is a retargeted copy of the two-map zero-redirect carrier with HWX subtype 4; its second map pair suppresses the post-store helper writeback.",
     "This profile has not yet been validated on physical hardware. The ANE compiler-clone route and MPS dialect version for 24A437 also need on-device confirmation."
   ],
   "runtime_validated": false,

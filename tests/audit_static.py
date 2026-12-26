@@ -16,7 +16,7 @@ TEMPLATES = {
     "zero_template.hwx": "2b75edc7f48c90260ede274c2934d835d4e3f9b918fd11e82a9aca9c5af44d63",
     "zero_h12_template.hwx": "f2bd0dbb4838a10763c8ba381cbedc551528b7c7dc40f285e0e1fd6e2fad16dc",
     "read_h13_template.hwx": "729e2cea6e95b2676c1d5c30de811eebe6846a95b49421a5ca2e503ca7009802",
-    "zero_h13_template.hwx": "56c60b7f67d9ced9622711859df657ac2b7dea7f6294f6d65c9ae5fde348acab",
+    "zero_h13_template.hwx": "77117e923fa7a12cc00063571814440265be661bd49ae720ea2bc3db335eb16c",
     "zero_h18_template.hwx": "c12e9328a4a7a0c16a402ad9a9706ba77c3a480853ebaab8f4db116c8747b83d",
 }
 
